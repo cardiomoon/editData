@@ -495,6 +495,8 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
           # newdf2 <- finalDf()
           # newdf2[i,j]<-DT::coerceValue(input[[paste0("colid",j)]], newdf2[i, j])
           # finalDf(newdf2)
+         newdf2 <- finalDf()
+         i=nrow(newdf2)+1
          updateRowname=TRUE
          if(length(grep("[^0-9]",rownames(finalDf())))==0) {
              updateRowname=FALSE
@@ -503,11 +505,6 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
              showNotification("Duplicated rownames is not allowed",duration=3,type="message")
          }
 
-          newdf2=finalDf()
-          newdf2<-rbind(newdf2,newdf2[nrow(newdf2),])
-          i=nrow(newdf2)
-
-          newdf2 <- finalDf()
           for(j in 1:ncol(finalDf())){
                   if("POSIXct" %in% class(newdf2[i,j])){
                       newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]])
@@ -626,6 +623,8 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
           } else{
                value=data[[x]][row]
           }
+          # data with zero rows
+          if(length(value)==0) value=data[[x]][NA_integer_]
           if(is.character(data[[x]])){
                width=max(c(max(nchar(data[[x]])),nchar(label),150))
           } else if(is.factor(data[[x]])){
