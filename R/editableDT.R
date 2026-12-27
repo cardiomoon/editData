@@ -341,7 +341,7 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
               }
           } else{
               if("POSIXct" %in% class(newdf[i,j])){
-                  newdf[i,j]<-lubridate::as_datetime(v)
+                  newdf[i,j]<-lubridate::as_datetime(v,tz=lubridate::tz(newdf[[j]]))
               } else{
                   newdf[i,j]<-DT::coerceValue(v, newdf[i, j])
               }
@@ -357,7 +357,7 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
               }
           } else{
               if("POSIXct" %in% class(newdf[i,j])){
-                  newdf2[i,j]<-lubridate::as_datetime(v)
+                  newdf2[i,j]<-lubridate::as_datetime(v,tz=lubridate::tz(newdf2[[j]]))
               } else{
                   newdf2[i,j]<-DT::coerceValue(v, newdf2[i, j])
               }
@@ -467,7 +467,7 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
               newdf2 <- finalDf()
               for(j in 1:ncol(newdf2)){
                   if("POSIXct" %in% class(newdf2[i,j])){
-                      newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]])
+                      newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]],tz=lubridate::tz(newdf2[[j]]))
                   } else{
               newdf2[i,j]<-DT::coerceValue(input[[paste0("colid",j)]], newdf2[i, j])
                   }
@@ -510,7 +510,7 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
           newdf2 <- finalDf()
           for(j in 1:ncol(finalDf())){
                   if("POSIXct" %in% class(newdf2[i,j])){
-                      newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]])
+                      newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]],tz=lubridate::tz(newdf2[[j]]))
                   } else{
                       newdf2[i,j]<-DT::coerceValue(input[[paste0("colid",j)]], newdf2[i, j])
                   }
@@ -542,7 +542,7 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
 
           for(j in 1:ncol(finalDf())){
               if("POSIXct" %in% class(newdf2[i,j])){
-                  newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]])
+                  newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]],tz=lubridate::tz(newdf2[[j]]))
               } else{
                   newdf2[i,j]<-DT::coerceValue(input[[paste0("colid",j)]], newdf2[i, j])
               }
@@ -573,7 +573,7 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
          i=i+1
          for(j in 1:ncol(finalDf())){
              if("POSIXct" %in% class(newdf2[i,j])){
-                 newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]])
+                 newdf2[i,j]<-lubridate::as_datetime(input[[paste0("colid",j)]],tz=lubridate::tz(newdf2[[j]]))
              } else{
                  newdf2[i,j]<-DT::coerceValue(input[[paste0("colid",j)]], newdf2[i, j])
              }
@@ -618,7 +618,8 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
              }
          } else{
 
-         kind=class(data[[x]])
+         kind=class(data[[x]])[1]
+         if(is.factor(data[[x]])) kind="factor"
           id=paste0("colid",x)
           label=names(data)[x]
           if(row>nrow(data)){
@@ -645,6 +646,7 @@ editableDT=function(input,output,session,data,length=50,cols=1:7,status="default
               if(is.na(value)) value=FALSE
                checkboxInput3(ns(id),label,value=value,width=width)
           } else {
+              value=as.character(value)
               if(is.na(value)) value=""
               length1=nchar(data[[x]][row],keepNA=FALSE)
               width=max(length1*8,150)
